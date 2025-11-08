@@ -24,7 +24,7 @@ services:
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@db:5432/airflow_db
-      AIRFLOW__CORE__FERNET_KEY: "BzZnUWLzMkYNp25Vz5IeqWTEH6VQ-7h_a38u_TpYrOo="
+      AIRFLOW__CORE__FERNET_KEY: "YOUR AIRFLOW FERNET KEY"
       AIRFLOW__CORE__LOAD_EXAMPLES: 'False'
       PYTHONPATH: "/opt/airflow"
       AIRFLOW__WEBSERVER__WEB_SERVER_MASTER_TIMEOUT: 300
