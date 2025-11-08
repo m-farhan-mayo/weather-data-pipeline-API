@@ -1,0 +1,2 @@
+CREATE USER farhan WITH PASSWORD 'farhan';
+GRANT ALL PRIVILEGES ON DATABASE airflow_db TO farhan;

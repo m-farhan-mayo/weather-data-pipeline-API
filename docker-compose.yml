@@ -1,0 +1,63 @@
+version: '3.9'
+
+services:
+  db:
+    container_name: postgres_container
+    image: postgres:16
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow_db
+    ports:
+      - "5000:5432"
+    volumes:
+      - ./postgres/data:/var/lib/postgresql/data
+      - ./initdb/airflow_init.sql:/docker-entrypoint-initdb.d/airflow_init.sql
+    networks:
+      - my-network
+
+  airflow:
+    container_name: airflow_container
+    image: apache/airflow:2.10.2
+    ports:
+      - "8080:8080"
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@db:5432/airflow_db
+      AIRFLOW__CORE__FERNET_KEY: "BzZnUWLzMkYNp25Vz5IeqWTEH6VQ-7h_a38u_TpYrOo="
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'False'
+      PYTHONPATH: "/opt/airflow"
+      AIRFLOW__WEBSERVER__WEB_SERVER_MASTER_TIMEOUT: 300
+      AIRFLOW__WEBSERVER__WORKER_REFRESH_BATCH_SIZE: 0
+      AIRFLOW__WEBSERVER__WORKER_REFRESH_INTERVAL: 0
+
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./airflow/api_request:/opt/airflow/api_request
+    depends_on:
+      - db
+    networks:
+      - my-network
+    command: >
+      bash -c "airflow db upgrade &&
+               airflow users create --username admin --password admin --firstname Admin --lastname User --role Admin --email admin@example.com &&
+               airflow webserver & airflow scheduler"
+
+  dbt:
+    container_name: dbt_container
+    image: ghcr.io/dbt-labs/dbt-postgres:1.9.latest
+    volumes:
+      - ./dbt/my_project:/usr/app
+      - ./dbt:/root/.dbt
+    working_dir: /usr/app
+    environment:
+      DBT_PROFILES_DIR: "/root/.dbt"
+    depends_on:
+      - db
+    networks:
+      - my-network
+    command: run
+
+networks:
+  my-network:
+    driver: bridge
